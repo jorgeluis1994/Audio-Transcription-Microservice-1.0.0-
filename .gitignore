@@ -9,13 +9,11 @@ __pycache__/
 *.pyc
 
 # Environment
-.env
 .venv/
 venv/
 ENV/
 env/
 .idea/
-.vscode/
 
 # Dependency files
 poetry.lock
@@ -26,7 +24,6 @@ Pipfile.lock
 Thumbs.db
 
 # VSCode settings
-.vscode/
 
 # Pytest
 .cache/
@@ -38,3 +35,9 @@ Thumbs.db
 
 # Zip or output builds
 *.zip
+temp_auto_push.bat
+temp_interactive_push.bat
+.gitignore
+branch_structure.json
+config.bat
+node_modules

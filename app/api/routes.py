@@ -2,20 +2,29 @@ from io import BytesIO
 import logging
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from app.application.use_cases import TranscribeAudioUseCase
+from app.infrastructure.assemblyai_adapter import AssemblyAIAdapter
 from app.infrastructure.openai_adapter import OpenAIWhisperAdapter
 
 # Configuración básica del logger
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(levelname)s - %(message)s"
-)
+logging.basicConfig(level=logging.INFO,format="%(asctime)s - %(levelname)s - %(message)s")
+
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
-use_case = TranscribeAudioUseCase(OpenAIWhisperAdapter())
+use_case = TranscribeAudioUseCase(AssemblyAIAdapter())
 
-ALLOWED_EXTENSIONS = {"mp3", "wav", "m4a"}
-ALLOWED_MIME_TYPES = {"audio/mpeg", "audio/wav", "audio/x-wav", "audio/mp4", "audio/aac","audio/x-m4a"}
+ALLOWED_EXTENSIONS = {"mp3", "wav", "m4a","aac","ogg"}
+ALLOWED_MIME_TYPES = [
+    "audio/mpeg",
+    "audio/mp3",
+    "audio/wav",
+    "audio/x-m4a",
+    "audio/aac",
+    "audio/vnd.dlna.adts",
+    "audio/ogg",           # <- necesario para .ogg
+    "application/ogg"      # <- algunos navegadores lo usan
+]
+
 
 @router.post(
     "/transcribe/audio",

@@ -15,11 +15,12 @@ from mutagen import File as MutagenFile
 from app.domain.ports import AudioToTextPort
 AudioSegment.converter = which("ffmpeg")  # ahora debería resolver sin problema
 from openai import OpenAI
-# print(f"FFmpeg path: {AudioSegment.converter}")
+print(f"FFmpeg path: {AudioSegment.converter}")
 
 logger = logging.getLogger(__name__)
 
 load_dotenv()
+
 openai.api_key = os.getenv("OPENAI_API_KEY")
 client = OpenAI()
 
@@ -50,10 +51,6 @@ class OpenAIWhisperAdapter(AudioToTextPort):
             finally:
                 # Borrar el archivo temporal manualmente
                 os.remove(temp_audio.name)
-
-    async def analyze_transcription(self, transcribed_text: str) -> str:
-        # Aquí podrías llamar a openai o hacer análisis
-        return transcribed_text
     
     def transcribe_audio(self, file: BinaryIO, filename: str) -> str:
         try:
@@ -90,7 +87,6 @@ class OpenAIWhisperAdapter(AudioToTextPort):
             logger.error(f"Error inesperado durante la transcripción: {e}")
             raise Exception("Ocurrió un error inesperado durante la transcripción.")
 
-
     async def analyze_transcription(self, transcribed_text: str) -> str:
         try:
             token_count = self.count_tokens(transcribed_text, model="gpt-4")
@@ -99,7 +95,7 @@ class OpenAIWhisperAdapter(AudioToTextPort):
             response = client.chat.completions.create(
                     model="gpt-4",
                     messages=[
-                        {"role": "system", "content": "Informe médico básico, conciso y claro."},
+                        {"role": "system", "content": "A continuación hay una transcripción del medico y el paciente urológico, quiero que hagas un resumen en 5 líneas de la anamnesis y cual sería el plan a seguir, usa acrónimos"},
                         {"role": "user", "content": f"Transcripción de la consulta: {transcribed_text}"}
                     ],
                     max_tokens=300  # Limita la respuesta a 300 tokens
@@ -116,13 +112,11 @@ class OpenAIWhisperAdapter(AudioToTextPort):
             logger.error(f"Error al analizar la transcripción: {e}")
             raise HTTPException(status_code=500, detail="Error al analizar la transcripción")
 
-    
     def count_tokens(self, text: str, model: str = "gpt-4") -> int:
         encoding = tiktoken.encoding_for_model(model)
         tokens = encoding.encode(text)
         return len(tokens)
 
-    
     def get_audio_duration(self, file_like: BinaryIO) -> float:
         file_like.seek(0)
         audio = MutagenFile(file_like)

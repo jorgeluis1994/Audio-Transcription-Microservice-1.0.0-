@@ -24,3 +24,21 @@ aiofiles
 
 # Otros
 httpx  # Necesario para openai client en algunos entornos
+
+# Mongo conexión
+motor
+
+# Peticiones HTTP
+requests
+
+# WebSocket para streaming (AssemblyAI u otros)
+websocket-client
+
+# Captura de audio desde micrófono (streaming en vivo)
+pyaudio
+
+# Procesamiento numérico (dependencia para audio y ML)
+numpy
+
+# Procesamiento avanzado y filtros para audio (opcional)
+scipy
